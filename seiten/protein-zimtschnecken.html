@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<!-- Rezeptseite, gebaut aus seiten/_vorlage.html (nur der Block REZEPT-DATEN ist rezeptspezifisch). Ablauf: CLAUDE.md, Abschnitt 7. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6e6c8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#170c07" media="(prefers-color-scheme: dark)">
+<title>Rezept · Hannes' Küche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Liquid-Glass-Stil: milchige Glasflächen, schwebende Leisten, warme Farben
+   (Schokobraun #4a2c1d, Gold #e3a23b). Hell und dunkel folgen dem Gerät.
+   ===================================================================== */
+:root{
+  color-scheme:light dark;
+  --gold:#e3a23b; --gold-hi:#f8cd72; --brown:#4a2c1d;
+  --ink:#3a2216; --muted:rgba(58,34,22,.66); --bg:#f6e6c8;
+  --g1:rgba(255,255,255,.66); --g2:rgba(255,255,255,.30); --g-sub:rgba(255,255,255,.42);
+  --brd:rgba(255,255,255,.85); --hi:rgba(255,255,255,.95); --spec:rgba(255,255,255,.55);
+  --shadow:0 14px 34px rgba(120,66,26,.20);
+  --tile:rgba(52,28,16,.84); --tile-ink:#fbf1e4; --tile-muted:rgba(251,241,228,.72);
+  --ring-in:#fff4de; --line:rgba(74,44,29,.13); --track:rgba(74,44,29,.14);
+  --blob1:#f5b84f; --blob2:#e0773a; --blob3:#a35a33;
+  --r:28px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#fbf1e4; --muted:rgba(251,241,228,.70); --bg:#170c07;
+    --g1:rgba(255,255,255,.15); --g2:rgba(255,255,255,.05); --g-sub:rgba(255,255,255,.07);
+    --brd:rgba(255,255,255,.22); --hi:rgba(255,255,255,.40); --spec:rgba(255,255,255,.16);
+    --shadow:0 16px 38px rgba(0,0,0,.5);
+    --tile:rgba(0,0,0,.45); --ring-in:#2b170e; --line:rgba(255,255,255,.13); --track:rgba(255,255,255,.14);
+    --blob1:#c07a1e; --blob2:#b04c1b; --blob3:#6a3720;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:17px;min-height:100vh}
+button{font-family:inherit;color:inherit}
+b{font-weight:600}
+
+/* Hintergrund: weiche Farbflächen, durch die das Glas schimmert */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.bg i{position:absolute;border-radius:50%;filter:blur(64px);opacity:.78;will-change:transform}
+.bg i:nth-child(1){width:360px;height:360px;left:-110px;top:-80px;background:var(--blob1);animation:f1 22s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:340px;height:340px;right:-120px;top:38%;background:var(--blob2);animation:f2 26s ease-in-out infinite alternate}
+.bg i:nth-child(3){width:380px;height:380px;left:-60px;bottom:-140px;background:var(--blob3);animation:f1 30s ease-in-out infinite alternate-reverse}
+@keyframes f1{to{transform:translate(70px,90px) scale(1.12)}}
+@keyframes f2{to{transform:translate(-80px,-70px) scale(1.1)}}
+
+/* Glas-Material */
+.card,.tabs-in,.stepnav-in,.seg,.timer,.nt,.pill,#toast,.chip,.stepper{
+  background:linear-gradient(145deg,var(--g1),var(--g2));
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border:1px solid var(--brd);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--hi),inset 0 -1px 0 rgba(255,255,255,.06);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.tabs-in,.stepnav-in,.seg,.timer,.nt,.pill,#toast,.chip,.stepper{background:var(--bg)}
+}
+
+/* Kopf */
+header{padding:calc(18px + env(safe-area-inset-top)) 22px 6px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto}
+h1{font-size:1.9rem;margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--muted);font-size:.95rem;margin-top:4px;font-weight:500}
+.pill{display:none;border-radius:999px;padding:9px 15px;font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;min-height:42px;color:var(--brown);
+  background:linear-gradient(180deg,#fbd98f,var(--gold))}
+.pill.on{display:inline-flex;align-items:center;gap:6px}
+
+/* Tab-Leiste (schwebend) */
+.tabs{position:sticky;top:0;z-index:30;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;margin-top:calc(-1 * env(safe-area-inset-top))}
+.tabs-in{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:5px;border-radius:999px;max-width:640px;margin:0 auto}
+.ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / var(--n));transform:translateX(calc(var(--i) * 100%));
+  border-radius:999px;background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+  box-shadow:0 6px 18px rgba(227,162,59,.45),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .45s cubic-bezier(.3,1.3,.4,1)}
+.tab{position:relative;z-index:1;min-height:46px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:500;font-size:1rem;cursor:pointer;transition:color .25s}
+.tab[aria-selected=true]{color:var(--brown);font-weight:600}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+main{max-width:640px;margin:0 auto;padding:10px 16px 48px}
+main.kochen{padding-bottom:150px}
+.panel[hidden]{display:none}
+
+/* Karten */
+.card{position:relative;border-radius:var(--r);padding:18px;margin:0 0 14px}
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 55% at 0% 0%,var(--spec),transparent 60%)}
+.card>*{position:relative}
+.card h2{margin:0 0 8px;font-size:1.25rem;line-height:1.25;letter-spacing:-.01em}
+.card h3{margin:0 0 8px;font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.lead{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border-radius:999px;padding:6px 13px;font-size:.88rem;font-weight:500;box-shadow:none}
+
+/* Auswahl */
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0;border-radius:20px;padding:5px;box-shadow:inset 0 1px 0 var(--hi)}
+.seg .ind{border-radius:16px}
+.seg button{position:relative;z-index:1;min-height:52px;border:0;border-radius:16px;background:transparent;font-weight:500;font-size:1rem;cursor:pointer;line-height:1.2;color:var(--muted)}
+.seg button small{display:block;font-size:.78rem;font-weight:400}
+.seg button[aria-pressed=true]{color:var(--brown);font-weight:600}
+.sw{display:flex;align-items:center;gap:14px;margin-top:14px;min-height:52px;cursor:pointer}
+.sw input{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:56px;height:34px;border-radius:99px;background:rgba(120,120,128,.34);margin:0;cursor:pointer;transition:background .25s;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.sw input:checked{background:var(--gold)}
+.sw input:checked::after{transform:translateX(22px)}
+.sw input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sw small{display:block;color:var(--muted);font-size:.84rem;line-height:1.3}
+
+
+/* Stückzahl-Eingabe */
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:999px;padding:7px}
+.rnd{flex:none;width:58px;height:58px;border-radius:50%;border:0;font-size:1.9rem;line-height:1;font-weight:500;cursor:pointer;color:var(--brown);
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 6px 16px rgba(227,162,59,.45),inset 0 1px 0 rgba(255,255,255,.75);transition:transform .15s,opacity .2s}
+.rnd:active{transform:scale(.92)}
+.rnd[disabled]{opacity:.35;cursor:default;box-shadow:none}
+.rnd:focus-visible,.qval input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qval{flex:1;text-align:center;min-width:0}
+.qval input{width:3.2ch;border:0;background:transparent;color:var(--ink);font:inherit;font-size:2.3rem;font-weight:700;text-align:center;padding:0;margin:0;border-radius:12px;-moz-appearance:textfield;appearance:textfield;font-variant-numeric:tabular-nums}
+.qval input::-webkit-outer-spin-button,.qval input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qval span{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin-top:-2px}
+.quick{margin-top:12px;justify-content:center}
+button.chip{font:inherit;font-size:.92rem;font-weight:500;cursor:pointer;color:var(--ink);min-height:40px;padding:0 18px}
+button.chip[aria-pressed=true]{color:var(--brown);font-weight:600;background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 4px 12px rgba(227,162,59,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+button.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Einkaufsliste */
+.fine{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.area{margin:16px 0 2px;font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.row{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);min-height:60px;cursor:pointer}
+.row:last-of-type{border-bottom:0}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;flex:none;transition:all .25s cubic-bezier(.3,1.4,.5,1)}
+.row input:checked + .box{background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold);transform:scale(1.06);box-shadow:0 4px 12px rgba(227,162,59,.5)}
+.row input:checked + .box::after{content:'✓';color:var(--brown);font-weight:700;font-size:1.05rem}
+.row input:focus-visible + .box{outline:3px solid var(--gold);outline-offset:2px}
+.nm small{display:block;color:var(--muted);font-size:.84rem;line-height:1.3;margin-top:1px}
+.qty{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.row.have .nm b,.row.have .qty{text-decoration:line-through;opacity:.5}
+.count{margin:14px 0 0;padding:12px 16px;border-radius:18px;background:var(--tile);color:var(--tile-ink);font-size:.95rem}
+.count b{color:var(--gold-hi)}
+.tools{margin:0;padding:0;list-style:none}
+.tools li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.tools li:last-child{border:0}
+.tools b{min-width:3.4rem}
+
+/* Kochmodus */
+.progbar{height:8px;background:var(--track);border-radius:99px;overflow:hidden;margin:2px 4px 14px}
+.progbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));border-radius:99px;box-shadow:0 0 12px rgba(227,162,59,.7);transition:width .4s cubic-bezier(.3,1.2,.4,1)}
+.shead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.shead h2{margin:0;font-size:1.4rem}
+.ico{flex:none;width:58px;height:58px;border-radius:19px;display:grid;place-items:center;font-size:1.9rem;
+  background:linear-gradient(145deg,var(--g-sub),rgba(255,255,255,.1));border:1px solid var(--brd);box-shadow:inset 0 1px 0 var(--hi),0 6px 16px rgba(120,66,26,.15)}
+.stepno{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.need{background:var(--g-sub);border:1px solid var(--line);border-radius:20px;padding:13px 16px;margin:0 0 14px}
+.need ul{margin:0;padding:0;list-style:none}
+.need li{display:flex;gap:12px;padding:4px 0}
+.need li b{min-width:4.8rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.step p{margin:0 0 12px}
+.ul{margin:8px 0 0;padding-left:20px}
+.ul li{margin:3px 0}
+.tmnote{margin:0 0 6px;font-size:.9rem;color:var(--muted)}
+.tm{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 14px}
+.tm div{background:var(--tile);color:var(--tile-ink);border-radius:18px;padding:9px 4px 10px;text-align:center;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.tm small{display:block;color:var(--tile-muted);font-size:.66rem;text-transform:uppercase;letter-spacing:.07em}
+.tm b{display:block;color:var(--gold-hi);font-size:.98rem;overflow-wrap:anywhere}
+.pan{display:inline-block;background:var(--tile);color:var(--gold-hi);border-radius:18px;padding:10px 16px;font-weight:600;margin:2px 0 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.timer{display:flex;align-items:center;gap:18px;border-radius:26px;padding:14px 16px;margin:0 0 14px}
+.ring{--p:100;position:relative;flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--gold) calc(var(--p) * 1%),var(--track) 0)}
+.ring::before{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--ring-in);box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
+.ring.run{filter:drop-shadow(0 0 10px rgba(227,162,59,.65))}
+.tbig{position:relative;font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tbig.done{color:#c0391b}
+.tinfo{flex:1;min-width:0}
+.tlabel{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin-bottom:8px}
+.tbtns{display:flex;gap:8px}
+.check,.extra{border-left:3px solid var(--gold);padding:6px 0 6px 14px;margin:0 0 12px;border-radius:2px}
+.extra{border-color:var(--muted)}
+.check span,.extra span{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.done-card{text-align:center}
+.done-card .big{font-size:3rem;line-height:1.1;animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+.done-card .left{text-align:left}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+.step{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+
+.btn{min-height:54px;border-radius:999px;border:0;background:transparent;font-weight:600;font-size:1.05rem;padding:0 22px;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn.primary{flex:1;color:var(--brown);background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 8px 22px rgba(227,162,59,.5),inset 0 1px 0 rgba(255,255,255,.75)}
+.btn.small{min-height:46px;font-size:.95rem;padding:0 16px}
+.btn.small:not(.primary){background:var(--g-sub);box-shadow:inset 0 1px 0 var(--hi)}
+.btn[disabled]{opacity:.35;cursor:default}
+.stepnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:none;padding:10px 16px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+.stepnav.on{display:block}
+.stepnav-in{max-width:640px;margin:0 auto;display:flex;gap:6px;padding:6px;border-radius:999px;pointer-events:auto}
+
+/* Infos */
+.nut{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 6px}
+.nt{border-radius:20px;padding:12px 4px;text-align:center;min-width:0}
+.nt b{display:block;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.nt span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:3px}
+.nt.k{border-color:rgba(227,162,59,.75)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px}
+th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td:not(:first-child),th{white-space:nowrap}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+tr.cur td{background:rgba(227,162,59,.22);font-weight:600}
+tr.cur td:first-child{border-radius:12px 0 0 12px}
+tr.cur td:last-child{border-radius:0 12px 12px 0}
+.list{margin:0;padding-left:20px}
+.list li{margin:6px 0}
+
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);opacity:0;visibility:hidden;font-weight:600;padding:13px 20px;border-radius:999px;z-index:60;transition:transform .4s cubic-bezier(.3,1.3,.4,1),opacity .25s,visibility .25s;max-width:92vw;text-align:center;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--brown)}
+#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+@media (max-width:400px){
+  .tm{grid-template-columns:repeat(2,1fr)}
+  body{font-size:16.5px}
+  h1{font-size:1.65rem}
+  .ring{width:92px;height:92px}
+  .timer{gap:14px}
+  .nt b{font-size:1.15rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header>
+  <div class="hrow">
+    <div>
+      <h1 id="h1">Rezeptname</h1>
+      <div class="sub" id="sub">Untertitel</div>
+    </div>
+    <button class="pill" id="pill" data-act="pill" aria-label="Timer anzeigen"></button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Bereiche">
+  <div class="tabs-in" id="tabsin" role="tablist" style="--n:3;--i:0">
+    <i class="ind"></i>
+    <button class="tab" role="tab" data-act="tab" data-v="zutaten" id="t-zutaten">🛒 Zutaten</button>
+    <button class="tab" role="tab" data-act="tab" data-v="kochen" id="t-kochen">🍳 Kochen</button>
+    <button class="tab" role="tab" data-act="tab" data-v="infos" id="t-infos">📊 Infos</button>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="panel" id="p-zutaten" role="tabpanel" aria-labelledby="t-zutaten"></div>
+  <div class="panel" id="p-kochen" role="tabpanel" aria-labelledby="t-kochen" hidden></div>
+  <div class="panel" id="p-infos" role="tabpanel" aria-labelledby="t-infos" hidden></div>
+</main>
+
+<div class="stepnav" id="stepnav">
+  <div class="stepnav-in">
+    <button class="btn" id="bprev" data-act="prev">Zurück</button>
+    <button class="btn primary" id="bnext" data-act="next">Weiter</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   REZEPT-DATEN  ·  NUR DIESEN BLOCK PRO REZEPT ERSETZEN
+   (Rezept: Protein-Zimtschnecken. Unter diesem Block steht die Technik,
+   die nicht angefasst werden muss.)
+
+   Felder
+   key        eindeutiger Name für den Speicher im Browser (Haken, Variante, Stückzahl)
+   title/sub  Kopfzeile der Seite; sub darf eine Funktion sein: c => '…'
+   haltTage   Haltbarkeit in Tagen, daraus wird „bis ca. TT.MM.“ berechnet
+   intro      Karte oben im Tab Zutaten: h (Überschrift), text, chips[] (darf Funktion c => [...] sein)
+   stueck     Stückzahl zum Einstellen: {base, unit, unit1, min, max, def, quick[], note}
+              base = Stückzahl, für die die Mengen in ing geschrieben sind (z. B. 6).
+              Alle Mengen werden mit n/base umgerechnet und sinnvoll gerundet.
+   portions   Alternative zu stueck: feste Auswahl [{f:Faktor, label, small?}] (Mengen pro 1 Portion)
+   defaultF   Start-Faktor (nur bei portions)
+   option     Variante als Schalter, z. B. „ohne Proteinpulver“:
+              {label, small, default?:true} oder null. Im Code heißt der Zustand c.o
+   areas      Rewe-Bereiche in dieser Reihenfolge
+   ing        Zutaten: {id, area, name, per, unit, hint(f,c)} oder {…, fixed:'1 Prise'}
+              per = Menge für base bzw. 1 Portion. per darf eine Funktion (c => …) oder [von, bis] sein.
+              Einheiten mit Rundungsregeln: g, ml, TL, EL, Stück, Eigelb. ceil:true rundet Stück auf.
+              show:c=>…  steuert, wann die Zutat in der Liste steht; opt:true = nur mit Variante
+   tools      (c) => [['4×','Schraubglas'], ...]
+   steps      (c) => Liste von Schritten. Felder je Schritt:
+              icon, title, need[[Menge,Zutat]], text (HTML), tm[{z,t,d,s}] Thermomix,
+              tmNote, pan (Pfanne/Ofen-Hinweis), timer{id,sec,label,alarm},
+              check, extra{label,text}
+              c = {f, n, o, A(id), q(menge,einheit), today, bis, tage}
+              c.q(30,'g') rechnet eine Menge für base auf die gewählte Stückzahl um und gibt Text zurück
+   nutr       rows[{id,label,kcal,p,kh,f,src?,est?}], cur(c) -> id der aktiven Zeile, note
+   haltbar    (c) => Liste (HTML) für die Karte Haltbarkeit
+   haltNote   Zusatz in der Fertig-Karte (z. B. „Nicht einfrieren.“)
+   neu        {title, items[], note} oder null
+   tipps      Liste (HTML)
+   essen      Text „So isst du sie“ (HTML)
+   quelle     Herkunft/Hinweis ganz unten oder ''
+   ===================================================================== */
+
+/* Hilfsrechnung für dieses Rezept: Rollen, Form, Handarbeit bei kleinen Mengen */
+const plan = c => {
+  const n = c.n, k = n > 6 ? 2 : 1, p1 = Math.ceil(n / k), p2 = n - p1;
+  const eggV = Math.max(0.5, Math.round(c.f * 2) / 2);
+  return {
+    n, k, p1, p2,
+    L1: 6 * p1, L2: 6 * p2,
+    hand: n < 3,                 // zu wenig Teig für den Thermomix
+    big: n > 8,                  // sehr viel Teig: zwei Durchgänge
+    eggFrac: eggV % 1 !== 0,
+    form: n <= 3 ? 'kleine Auflaufform, ca. 15 × 20 cm' : (n <= 6 ? 'Auflaufform, ca. 20 × 30 cm' : 'Backblech mit Backpapier (oder zwei Auflaufformen)'),
+    sheets: 2 * k
+  };
+};
+
+const REZEPT = {
+  key:'protein-zimtschnecken-v3',
+  title:'Protein-Zimtschnecken',
+  sub:c=> 'Thermomix · ' + c.n + ' Stück · ca. 70 Min.',
+  haltTage:3,
+  intro:{
+    h:'Zimtschnecken ohne Hefe',
+    text:'Joghurtteig mit Zimtfüllung und Frosting. Stückzahl und Frosting stellst du unten ein.',
+    chips:c=> ['ca. 70 Min.','' + c.n + (c.n === 1 ? ' Schnecke' : ' Schnecken'),'16–20 g Eiweiß pro Stück']
+  },
+  stueck:{base:6, unit:'Schnecken', unit1:'Schnecke', min:1, max:12, def:6, quick:[3,6,9,12],
+          note:'Alle Mengen passen sich an.'},
+  option:{label:'Ohne Proteinpulver', small:'Skyr-Frosting statt Protein-Frosting, ca. 4 g weniger Eiweiß pro Stück', default:true},
+  areas:['Obst & Gemüse','Fleisch & Fisch','Kühlregal','Tiefkühl','Trocken & Backen','Dosen & Gläser','Gewürze & Basics'],
+  ing:[
+    {id:'joghurt', area:'Kühlregal',        name:'Griechischer Joghurt, 0 % Fett',        per:400, unit:'g',
+     hint:(f,c)=> 'Becher meist 500 g, du brauchst ' + c.q(400,'g') + '. Er muss dick und cremig sein.'},
+    {id:'skyr',    area:'Kühlregal',        name:'Skyr natur',                            per:100, unit:'g', show:c=>c.o,
+     hint:(f,c)=> 'fürs Frosting statt Proteinpulver. Becher meist 450–500 g, du brauchst ' + c.q(100,'g') + '.'},
+    {id:'ei',      area:'Kühlregal',        name:'Ei',                                    per:1, unit:'Stück', ceil:true,
+     hint:(f,c)=> 'du brauchst nur das Eigelb (' + c.q(1,'Eigelb') + '). Das Eiweiß kannst du für Rührei aufheben.'},
+    {id:'butter',  area:'Kühlregal',        name:'Light-Butter (Halbfettbutter)',         per:45,  unit:'g',
+     hint:(f,c)=> c.q(30,'g') + ' für die Füllung, ' + c.q(15,'g') + ' zum Einfetten der Form'},
+    {id:'frisch',  area:'Kühlregal',        name:'Frischkäse light (z. B. Philadelphia)', per:45,  unit:'g',
+     hint:(f,c)=> 'Packungsgröße prüfen, du brauchst nur ' + c.q(45,'g')},
+    {id:'mehl',    area:'Trocken & Backen', name:'Brotmehl (Weizen)',                     per:300, unit:'g',
+     hint:(f,c)=> 'Weizenbrotmehl, im Notfall Mehl 550. Dazu ca. ' + c.q(2,'EL') + ' zum Ausrollen.'},
+    {id:'bp',      area:'Trocken & Backen', name:'Backpulver',                            per:1.5, unit:'TL',
+     hint:()=> '1 Päckchen reicht'},
+    {id:'natron',  area:'Trocken & Backen', name:'Natron',                                per:0.5, unit:'TL',
+     hint:()=> 'meist im Backregal bei den Backpulver-Päckchen'},
+    {id:'zucker',  area:'Trocken & Backen', name:'Zuckerersatz, weiß (0 kcal)',           per:c=>c.o ? 50 + Math.max(20, 20 * c.f) / c.f : 50, unit:'g',
+     hint:(f,c)=> c.o ? c.q(50,'g') + ' für den Teig, ' + fmtAmount(Math.max(20, 20 * c.f), 'g') + ' zum Mahlen für das Frosting (der Mixtopf braucht mind. 20 g). Z. B. Erythrit.' : 'z. B. Erythrit oder Stevia-Erythrit. Dazu 1–2 TL fürs Frosting.'},
+    {id:'braun',   area:'Trocken & Backen', name:'Brauner Zuckerersatz (braunes Stevia)', per:[30,50], unit:'g',
+     hint:(f,c)=> 'für die Füllung. Weniger = weniger süß, mehr = süßer. Ich starte mit ' + c.q(40,'g') + '.'},
+    {id:'protein', area:'Trocken & Backen', name:'Proteinpulver, neutral oder Vanille',   per:45,  unit:'g', show:c=>!c.o,
+     hint:()=> 'fürs Frosting. Ein hochwertiges Pulver ohne Geschmack ist am besten.'},
+    {id:'vanille', area:'Trocken & Backen', name:'Vanilleextrakt',                        per:1,   unit:'TL',
+     hint:()=> 'fürs Frosting'},
+    {id:'zimt',    area:'Gewürze & Basics', name:'Zimt, gemahlen',                        per:1,   unit:'EL',
+     hint:()=> 'für die Füllung. Die Menge nennt das Video nicht, das ist meine Schätzung.'},
+    {id:'salz',    area:'Gewürze & Basics', name:'Salz',                                  fixed:'1 Prise',
+     hint:()=> 'in den Teig'}
+  ],
+  tools:c=>{
+    const P = plan(c);
+    return [
+      P.hand ? ['1×','Schüssel + Löffel (für so wenig Teig ohne Thermomix)'] : ['1×','Thermomix mit Spatel'],
+      ['1×',P.form],
+      [P.sheets + '×','Backpapier, ca. 40 cm lang'],
+      ['1×','Nudelholz (oder eine Flasche)'],
+      ['1×','scharfes Messer oder ungewachste Zahnseide'],
+      ['2×','kleine Schüssel (Füllung, Frosting)'],
+      ['1×','Küchenwaage'],
+      ['1×','Box mit Deckel, Malerkrepp + Stift']
+    ];
+  },
+  steps:c=>{
+    const A = c.A, q = c.q, o = c.o, n = c.n, P = plan(c), S = [];
+    const wort = n === 1 ? '1 Schnecke' : n + ' Schnecken';
+
+    S.push({icon:'🧺', title:'Alles bereitlegen',
+      need:[
+        P.hand ? ['1×','Schüssel + Löffel'] : ['1×','Thermomix mit Spatel'],
+        ['1×',P.form],
+        [P.sheets + '×','Backpapier, ca. 40 cm lang'],
+        ['1×','Nudelholz (oder eine Flasche)'],
+        ['2×','kleine Schüssel'],
+        ['1×','Küchenwaage']
+      ],
+      text:'Stell alle Zutaten aus dem Tab <b>Zutaten</b> auf die Arbeitsfläche. Joghurt, Frischkäse' + (o ? ' und Skyr' : '') + ' bleiben noch im Kühlschrank.',
+      check:'Alles steht bereit und nichts fehlt. Falls doch: Tab „Zutaten“ prüfen.',
+      extra: P.hand ? {label:'Wenig Teig', text:'Bei weniger als 3 Schnecken ist es zu wenig Teig für den Thermomix. Du rührst und knetest deshalb von Hand.'} : null});
+
+    S.push({icon:'🔥', title:'Ofen an & Form einfetten',
+      need:[[q(15,'g'),'Light-Butter zum Einfetten']],
+      text:'Ofen auf <b>180 °C Ober-/Unterhitze</b> vorheizen. Die Form dünn mit Light-Butter einfetten, am besten mit Küchenpapier.',
+      pan:'Ofen · 180 °C Ober-/Unterhitze (Umluft: 160 °C)',
+      check:'Die Form ist rundum dünn gefettet, ohne Butterpfützen.',
+      extra:{label:'Gleich mitmachen', text:'Die <b>' + q(30,'g') + ' Light-Butter</b> für die Füllung jetzt aus dem Kühlschrank nehmen, damit sie weich wird.'}});
+
+    S.push({icon:'🧈', title:'Zimtfüllung rühren',
+      need:[[q(30,'g'),'Light-Butter, weich'],[A('braun'),'brauner Zuckerersatz'],[A('zimt'),'Zimt']],
+      text:'In einer kleinen Schüssel Butter, braunen Zuckerersatz und Zimt zu einer <b>streichfähigen Paste</b> verrühren. Ist die Butter noch hart, 10 Sek. in die Mikrowelle.',
+      check:'Die Paste ist wie weiche Zimtbutter: streichfähig, nicht flüssig.',
+      extra:{label:'Tipp', text:'Weniger braunen Zuckerersatz ergibt weniger süße Schnecken, mehr ergibt süßere. Ich starte mit ' + q(40,'g') + '.'}});
+
+    if(o){
+      const pg = Math.round(20 * c.f), mahl = Math.max(20, pg);
+      S.push({icon:'✨', title:'Puderzucker-Ersatz mahlen',
+        need:[[mahl + ' g','Zuckerersatz, weiß (Erythrit)'],['1×','trockener Mixtopf']],
+        text:'Der Mixtopf muss <b>ganz trocken</b> sein. Zuckerersatz hineingeben, Deckel zu, Messbecher rein. Danach <b>1 Min. warten</b>, damit sich der Staub setzt, und in die Frosting-Schüssel umfüllen.' +
+             (pg < 20 ? ' Mahle trotzdem 20 g, weil das Messer sonst nichts trifft. Für das Frosting brauchst du nur <b>' + pg + ' g</b>, den Rest hebst du trocken und luftdicht auf.' : ''),
+        tm:[{z:'10 Sek.', t:'–', d:'Rechtslauf', s:'10'}],
+        check:'Ein feines Pulver wie Puderzucker, ohne Körnchen. Sonst knirscht das Frosting später.',
+        extra:{label:'Tipp', text:'Noch Körnchen? Nochmal 10 Sek. / Stufe 10. Reste im Mixtopf stören beim Teig nicht.'}});
+    }
+
+    // Große Mengen (mehr als 8 Stück): Teig in zwei Durchgängen mixen und kneten
+    const hf = (b, u) => P.big ? fmtAmount(b * c.f / 2, u) : q(b, u);
+    const dg = P.big ? 'Wegen der großen Menge in <b>2 Durchgängen</b>: jetzt Durchgang 1 mit der <b>Hälfte</b> der Zutaten. ' : '';
+    S.push({icon:'🥣', title:'Trockene Zutaten mixen',
+      need:[[hf(300,'g'),'Brotmehl'],[hf(1.5,'TL'),'Backpulver'],[hf(0.5,'TL'),'Natron'],[hf(50,'g'),'Zuckerersatz, weiß'],['1 Prise','Salz']],
+      text: dg + (P.hand ? 'Alles in einer Schüssel mit einem Schneebesen oder Löffel gut vermischen.' : 'Alles in den Mixtopf geben, Deckel zu, Messbecher rein.'),
+      tm: P.hand ? null : [{z:'10 Sek.', t:'–', d:'Rechtslauf', s:'4'}],
+      check:'Das Mehl sieht gleichmäßig hell aus, keine Natron- oder Backpulver-Nester.',
+      extra: P.big ? {label:'Warum zwei Durchgänge?', text:'Der Mixtopf kann nur begrenzt viel Teig kneten. Bei mehr als 8 Schnecken teilst du alles in zwei gleiche Hälften. Das ist mein Sicherheitsvorschlag, die genaue Grenze steht nicht im Video.'} : null});
+
+    const eiTipp = P.eggFrac ? ' Für ' + (P.big ? 'die Hälfte von ' : '') + q(1,'Eigelb') + ': das Eigelb in einer Tasse verquirlen und nach Augenmaß abteilen.' : '';
+    const zweiter = P.big ? ' Dann den Teig in eine Schüssel legen, den Mixtopf auswischen und <b>Durchgang 2</b> genauso machen (Schritt 5 und 6 mit der zweiten Hälfte).' : '';
+    S.push({icon:'🥄', title:'Teig kneten',
+      need:[[P.big ? hf(400,'g') : A('joghurt'),'Griechischer Joghurt'],[P.big ? '½' : q(1,'Eigelb'), P.big ? 'vom Eigelb (insgesamt ' + q(1,'Eigelb') + ')' : 'Eigelb']],
+      text: (P.hand
+        ? 'Joghurt und Eigelb zum Mehl in die Schüssel. Mit einem Löffel verrühren, dann mit bemehlten Händen <b>kurz</b> (ca. 30 Sek.) kneten. Nicht länger, sonst wird der Teig zäh.'
+        : 'Joghurt und Eigelb zum Mehl in den Mixtopf. <b>Erst verrühren, dann kurz kneten.</b> Nicht länger, sonst wird der Teig zäh.') + eiTipp + zweiter,
+      tm: P.hand ? null : [
+        {z:'20 Sek.', t:'–', d:'Rechtslauf', s:'4'},
+        {z:'30 Sek.', t:'–', d:'–', s:'Teigknetstufe'}
+      ],
+      check:'Der Teig ist weich und klebt etwas an den Fingern. Es ist kein trockenes Mehl mehr zu sehen.',
+      extra:{label:'Wenn der Teig fast flüssig ist', text:'Dann war der Joghurt zu dünn. Gib ' + hf(2,'EL') + ' Mehl dazu und knete kurz nach. Beim nächsten Mal Joghurt vorher 15 Min. im Sieb abtropfen lassen, wie beim Quark-Teig.'}});
+
+    const gleich = P.p1 === P.p2;
+    const rollen = P.k === 1
+      ? 'Teig ' + (P.hand ? 'aus der Schüssel' : 'mit dem Spatel') + ' auf ein <b>leicht bemehltes Backpapier</b> geben, mit bemehlten Händen zu einem Rechteck drücken. Zweites Backpapier drauf und zu einem Rechteck von <b>ca. ' + P.L1 + ' × 25 cm</b> (ca. 1 cm dick) ausrollen. Die ' + P.L1 + ' cm lange Seite wird später die Länge der Rolle.'
+      : 'Den Teig in <b>2 Teile</b> teilen: Teil 1 (ca. ' + (P.p1 * 125) + ' g) für ' + P.p1 + ' Schnecken, Teil 2 (ca. ' + (P.p2 * 125) + ' g) für ' + P.p2 + ' Schnecken. Jedes Teil zwischen zwei bemehlten Backpapieren zu einem Rechteck ausrollen: ' +
+        (gleich ? '<b>je ca. ' + P.L1 + ' × 25 cm</b>' : '<b>ca. ' + P.L1 + ' × 25 cm</b> und <b>ca. ' + P.L2 + ' × 25 cm</b>') + ' (ca. 1 cm dick). Die ' + (gleich ? P.L1 + ' cm' : P.L1 + ' bzw. ' + P.L2 + ' cm') + ' lange Seite wird später die Länge der Rolle.';
+    S.push({icon:'🫓', title:'Teig ausrollen',
+      need:[[P.sheets + '×','Backpapier'],['ca. ' + q(2,'EL'),'Mehl zum Bestäuben'],['1×','Nudelholz']],
+      text:rollen,
+      check:'Ein gleichmäßiges Rechteck' + (P.k === 2 ? ' pro Teil' : '') + ', das sich vom Papier lösen lässt.',
+      extra:{label:'Tipp', text:'Rolle den Teig lieber zwischen zwei Backpapieren aus, als ihn mit viel Mehl zu retten. Pro Schnecke sind es ca. 125 g Teig (Schätzung). ' + (P.hand ? 'Schüssel' : 'Mixtopf') + ' gleich mit kaltem Wasser ausspülen.'}});
+
+    S.push({icon:'🌀', title:'Füllen & aufrollen',
+      need:[['1×','Zimtpaste aus der Schüssel']],
+      text:'Oberes Backpapier abziehen. Die Paste gleichmäßig auf ' + (P.k === 2 ? 'beide Teigplatten' : 'den Teig') + ' streichen, <b>1 cm Rand</b> frei lassen' + (P.k === 2 ? (gleich ? ' (auf beide gleich viel)' : ' (im Verhältnis ' + P.p1 + ' zu ' + P.p2 + ' aufteilen)') : '') + '. ' +
+            (P.k === 2 ? 'Beide Rechtecke von der <b>' + (gleich ? P.L1 + ' cm' : P.L1 + ' bzw. ' + P.L2 + ' cm') + ' langen Seite</b>' : 'Von der <b>' + P.L1 + ' cm langen Seite</b>') +
+            ' eng aufrollen, das untere Backpapier hilft beim Anheben. Naht nach unten legen.',
+      check:'Die Rolle' + (P.k === 2 ? 'n sind' : ' ist') + ' gleichmäßig und die Füllung ist nicht herausgelaufen.'});
+
+    S.push({icon:'🔪', title: n === 1 ? 'Schnecke formen' : 'In ' + n + ' Stücke schneiden',
+      need:[['1×','scharfes Messer oder ungewachste Zahnseide']],
+      text: n === 1
+        ? 'Die Rolle ist schon deine Schnecke (ca. 6 cm lang). Mit der Schnittfläche nach oben in die Form setzen.'
+        : (P.k === 1
+            ? 'Die Rolle in <b>' + n + ' gleich große Stücke</b> (je ca. 6 cm) schneiden.'
+            : 'Rolle 1 in <b>' + P.p1 + '</b> und Rolle 2 in <b>' + P.p2 + ' gleich große Stücke</b> (je ca. 6 cm) schneiden.') +
+          ' Mit der Schnittfläche nach oben in ' + (n > 6 ? 'das Blech' : 'die Form') + ' setzen, mit etwas Abstand.',
+      check: wort + ', die Schnittflächen sind nicht zerdrückt.',
+      extra:{label:'Tipp', text:'Mit einem Faden oder Zahnseide schneiden, dann wird nichts gequetscht. Ist die Rolle sehr weich, 10 Min. ins Gefrierfach legen.'}});
+
+    S.push({icon:'♨️', title:'Backen',
+      need:[['1×',(n > 6 ? 'Blech' : 'Form') + ' mit ' + wort]],
+      text:(n > 6 ? 'Blech' : 'Form') + ' auf die mittlere Schiene schieben und <b>25–30 Min.</b> backen. Nach 25 Min. prüfen.' +
+           (n > 6 ? ' Passt nicht alles auf ein Blech, nimm zwei Auflaufformen: beide gleichzeitig mit Umluft (160 °C) backen und nach der Hälfte der Zeit tauschen.' : ''),
+      pan:'Ofen · 180 °C Ober-/Unterhitze · 25–30 Min.',
+      timer:{id:'backen', sec:1500, label:'Backen', alarm:'⏰ 25 Min. um: Schnecken prüfen, goldbraun? Holzstäbchen sauber?'},
+      check:'Die Schnecken sind goldbraun und ein Holzstäbchen in der Mitte kommt ohne feuchten Teig heraus. Sonst 5 Min. länger.',
+      extra:{label:'Währenddessen', text:'Weiter mit dem Frosting (nächster Schritt). Der Timer läuft im Hintergrund, oben rechts siehst du ihn.'}});
+
+    if(o){
+      const pgF = Math.round(20 * c.f);
+      S.push({icon:'🍥', title:'Skyr-Frosting rühren',
+        need:[[A('frisch'),'Frischkäse light'],[A('skyr'),'Skyr natur'],[pgF + ' g','Puder aus der Schüssel'],[A('vanille'),'Vanilleextrakt'],['1 TL','Zitronensaft (optional)']],
+        text:'In der Schüssel mit dem Puder Frischkäse, Skyr und Vanille <b>glatt verrühren</b>. Es soll streichfähig sein wie eine dicke Glasur.',
+        check:'Das Frosting ist glatt, ohne Klümpchen, und fällt zäh vom Löffel.',
+        extra:{label:'Anpassen', text:'Zu fest? 1 TL Milch unterrühren. Zu flüssig? Dann war der Skyr dünn: 1 EL Frischkäse mehr oder den Skyr das nächste Mal 10 Min. abtropfen lassen. Etwas Zitronensaft macht es frischer.'}});
+    }else{
+      S.push({icon:'🍥', title:'Protein-Frosting rühren',
+        need:[[A('frisch'),'Frischkäse light'],[A('protein'),'Proteinpulver'],[A('vanille'),'Vanilleextrakt'],['1–2 TL','Zuckerersatz, weiß'],['wenig','Wasser, esslöffelweise']],
+        text:'In einer Schüssel Frischkäse, Proteinpulver, Vanille und Zuckerersatz verrühren. Dann <b>Wasser teelöffelweise</b> unterrühren, bis das Frosting <b>dickflüssig</b> ist und langsam vom Löffel tropft.',
+        check:'Das Frosting ist glatt, ohne Pulverklümpchen, und läuft zäh vom Löffel.',
+        extra:{label:'Hier ohne Thermomix', text:'Bei so wenig Frischkäse trifft das Messer kaum etwas. Zu flüssig? 1 TL Proteinpulver dazu. Zu fest? Ein paar Tropfen Wasser.'}});
+    }
+
+    S.push({icon:'⏳', title:'Abkühlen & glasieren',
+      need:[['1×','Frosting aus der Schüssel']],
+      text:'Wenn der Backtimer klingelt: Schnecken aus dem Ofen und <b>10 Min.</b> abkühlen lassen. Dann das Frosting gleichmäßig darübergeben.',
+      timer:{id:'kuehlen', sec:600, label:'Abkühlen', alarm:'⏰ 10 Min. um: jetzt das Frosting drauf!'},
+      check:'Die Schnecken sind nur noch warm, nicht heiß. Auf heißen Schnecken läuft das Frosting weg.'});
+
+    S.push({icon:'❄️', title:'Einpacken & kühlen',
+      need:[['1×','Box mit Deckel'],['1×','Malerkrepp + Stift']],
+      text:'Wenn alles ganz abgekühlt ist, die Schnecken in eine Box legen. Mit Malerkrepp beschriften: „Zimtschnecken ' + c.today + '“. Spätestens <b>2 Std. nach dem Backen</b> in den Kühlschrank, in die kälteste Zone.',
+      check:'Die Box steht im Kühlschrank und ist beschriftet.',
+      extra:{label:'Tipp (von mir)', text:'Wenn du sie aufwärmst, bleibt das Frosting dicker, wenn du es erst danach drauf gibst. Dann das Frosting getrennt im Döschen aufbewahren.'}});
+    return S;
+  },
+  nutr:{
+    rows:[
+      {id:'mit',  label:'mit Proteinpulver', kcal:308, p:20, kh:39, f:7, src:'Angabe aus dem Video (Panacea Palm), pro Schnecke'},
+      {id:'ohne', label:'ohne Proteinpulver', kcal:290, p:16, kh:39, f:7, est:true, src:'Schätzung von mir, pro Schnecke: Video-Wert minus Proteinpulver plus Skyr'}
+    ],
+    cur:c=> c.o ? 'ohne' : 'mit',
+    note:'Die Werte gelten pro Schnecke, egal wie viele du backst. Der Video-Wert ist nicht von mir berechnet. Mein grober Gegencheck mit Standardwerten (<b>Schätzung</b>): Der ganze Ansatz hat ca. 1.700–1.850 kcal und ca. 120 g Eiweiß. Das passt zu 6 Schnecken. Die Stückzahl steht nicht im Video.'
+  },
+  haltbar:c=>[
+    '<b>Schnecken:</b> ' + c.tage + ' Tage im Kühlschrank (Box, kälteste Zone), also bis ca. ' + c.bis + ' Im Video steht dazu nichts, ich rechne nach deiner Meal-Prep-Regel (3–4 Tage).',
+    '<b>Aufwärmen:</b> 30 Sek. bis 1 Min. in der Mikrowelle (Angabe aus dem Video)',
+    '<b>Einfrieren:</b> am besten ohne Frosting, im Kühlschrank auftauen. Das ist mein Vorschlag und nicht getestet.',
+    '<b>Abkühlen:</b> spätestens 2 Std. nach dem Backen in den Kühlschrank'
+  ],
+  haltNote:'Aufwärmen: 30 Sek. bis 1 Min. in der Mikrowelle.',
+  neu:{
+    title:'Was nicht im Video steht (von mir ergänzt)',
+    items:[
+      '<b>Andere Stückzahlen:</b> Mengen sind linear umgerechnet und gerundet. Pro Schnecke ca. 125 g Teig und 6 cm Rolle sind meine Annahmen. Die Backzeit bleibt gleich, weil jede Schnecke gleich groß ist.',
+      '<b>Skyr-Frosting ohne Proteinpulver:</b> meine Alternative mit 100 g Skyr, 45 g Frischkäse und 20 g Puder (für 6 Stück). Die Mengen sind geschätzt.',
+      '<b>Stückzahl 6:</b> abgeleitet aus 20 g Eiweiß pro Stück und den Zutaten',
+      '<b>Ablauf:</b> Teig, Füllung, Ausrollen und Schneiden sind die übliche Methode für Zimtschnecken ohne Hefe',
+      '<b>Thermomix-Einstellungen:</b> 10 Sek. trocken, 20 Sek. verrühren, 30 Sek. Teigknetstufe',
+      '<b>Zimt:</b> 1 EL (für 6 Stück), die Menge nennt das Video nicht',
+      '<b>Ausrollen:</b> ca. 2 EL Mehl extra (für 6 Stück), damit der Teig nicht klebt',
+      '<b>Eigelb:</b> kommt in den Teig, weil es in der Liste bei den Teigzutaten steht',
+      '<b>Umluft 160 °C</b> statt 180 °C: meine Umrechnung'
+    ],
+    note:'Ich wollte den Ablauf im Netz gegenprüfen, die Seite war aber nicht erreichbar. Wenn du das Video noch einmal ansiehst und etwas abweicht, sag es mir, dann passe ich es an.'
+  },
+  tipps:[
+    '<b>Joghurt:</b> Er muss dick sein. Ist er dünn, 15 Min. im Sieb abtropfen lassen.',
+    '<b>Nicht zu lange kneten:</b> Backpulverteig wird sonst zäh.',
+    '<b>Frosting erst auf lauwarme Schnecken</b>, sonst läuft es weg.',
+    '<b>Skyr-Frosting:</b> Puder statt Kristalle nehmen, sonst knirscht es.',
+    '<b>Zu dunkel?</b> Nach 20 Min. locker mit Alufolie abdecken.'
+  ],
+  essen:'Warm oder kalt essen. Aus dem Kühlschrank 30 Sek. bis 1 Min. in die Mikrowelle, wenn du sie warm magst.',
+  quelle:'Rezept aus einem TikTok-Video von Panacea Palm. Zutaten, Backzeit, Aufbewahrung und Nährwerte stammen aus dem Screenshot. Ablauf, Stückzahl, Thermomix-Einstellungen, Umrechnung auf andere Stückzahlen und das Skyr-Frosting sind von mir ergänzt.'
+};
+
+/* =====================================================================
+   TECHNIK (nicht ändern)
+   ===================================================================== */
+const R = REZEPT;
+const ST = R.stueck || null;
+const $ = s => document.querySelector(s);
+
+const state = {f:R.defaultF || 1, n:ST ? ST.def : 0, o:!!(R.option && R.option.default), tab:'zutaten', step:0, have:{}};
+try{
+  const s = JSON.parse(localStorage.getItem(R.key) || '{}');
+  if(!ST && R.portions && R.portions.some(p => p.f === s.f)) state.f = s.f;
+  if(ST && Number.isInteger(s.n) && s.n >= ST.min && s.n <= ST.max) state.n = s.n;
+  if(typeof s.o === 'boolean' && R.option) state.o = s.o;
+  if(s.have && typeof s.have === 'object') state.have = s.have;
+}catch(e){}
+function save(){
+  try{ localStorage.setItem(R.key, JSON.stringify({f:state.f, n:state.n, o:state.o, have:state.have})); }catch(e){}
+}
+function fac(){ return ST ? state.n / ST.base : state.f; }
+
+/* Zahlen und Mengen */
+function numStr(x){
+  const w = Math.floor(x + 1e-9), fr = Math.round((x - w) * 4) / 4;
+  const fs = {0:'', 0.25:'¼', 0.5:'½', 0.75:'¾'};
+  if(fr >= 1) return String(w + 1);
+  const t = (w ? String(w) : '') + fs[fr];
+  return t || '0';
+}
+function qStep(v, st){ return Math.round(v / st) * st; }
+function fmtAmount(v, unit, ceil){
+  if(unit === 'g' || unit === 'ml'){
+    const r = v >= 100 ? Math.round(v / 5) * 5 : Math.round(v);
+    return String(Math.max(r, 1)) + ' ' + unit;
+  }
+  if(unit === 'TL'){
+    if(v < 0.2) return '1 Msp.';
+    return numStr(Math.max(0.25, qStep(v, 0.25))) + ' TL';
+  }
+  if(unit === 'EL'){
+    if(v < 0.5){
+      const t = v * 3;
+      if(t < 0.2) return '1 Msp.';
+      return numStr(Math.max(0.25, qStep(t, 0.25))) + ' TL';
+    }
+    return numStr(qStep(v, 0.5)) + ' EL';
+  }
+  if(unit === 'Eigelb' || unit === 'Stück'){
+    const r = ceil ? Math.max(1, Math.ceil(v - 1e-9)) : Math.max(0.5, qStep(v, 0.5));
+    return numStr(r) + ' ' + unit;
+  }
+  return String(Math.round(v * 10) / 10).replace('.', ',') + ' ' + unit;
+}
+function amt(per, unit, ceil){
+  const f = fac();
+  if(Array.isArray(per)){
+    const a = fmtAmount(per[0] * f, unit), b = fmtAmount(per[1] * f, unit);
+    return a.endsWith(' ' + unit) ? a.slice(0, -unit.length - 1) + '–' + b : a + '–' + b;
+  }
+  return fmtAmount(per * f, unit, ceil);
+}
+function perOf(i, c){ return typeof i.per === 'function' ? i.per(c) : i.per; }
+function A(id){
+  const i = R.ing.find(x => x.id === id);
+  if(!i) return '?';
+  return i.fixed ? i.fixed : amt(perOf(i, ctx()), i.unit, i.ceil);
+}
+function dd(d){ return String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.'; }
+const TODAY = dd(new Date());
+const BIS = dd(new Date(Date.now() + R.haltTage*864e5));
+function ctx(){
+  const c = {f:fac(), n:state.n, o:state.o, many:fac() > 1, A:A, today:TODAY, bis:BIS, tage:R.haltTage};
+  c.q = (base, unit) => fmtAmount(base * c.f, unit);
+  return c;
+}
+function shown(i, c){ return i.show ? i.show(c) : (!i.opt || c.o); }
+function val(x, c){ return typeof x === 'function' ? x(c) : x; }
+
+/* Schritte: Rezept-Schritte + feste Fertig-Karte */
+function steps(){
+  return R.steps(ctx()).concat([{done:true, icon:'🎉', title:'Fertig!'}]);
+}
+
+/* ---------- Timer (mehrere möglich, Schlüssel = timer.id) ---------- */
+const TIMERS = {};
+function timerOf(def){
+  if(!TIMERS[def.id]) TIMERS[def.id] = {def:def, left:def.sec, running:false, end:0, iv:null, done:false};
+  TIMERS[def.id].def = def;
+  return TIMERS[def.id];
+}
+let audioCtx = null;
+function initAudio(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+  }catch(e){}
+}
+function fmtT(s){ return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
+function alarm(t){
+  try{ if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]); }catch(e){}
+  try{
+    const c = audioCtx;
+    if(c){
+      for(let i=0;i<4;i++){
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        o.connect(g); g.connect(c.destination);
+        const at = c.currentTime + i*0.5;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.4, at+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, at+0.35);
+        o.start(at); o.stop(at+0.4);
+      }
+    }
+  }catch(e){}
+  toast(t.def.alarm || ('⏰ Zeit um: ' + t.def.label));
+}
+function tick(id){
+  const t = TIMERS[id]; if(!t) return;
+  t.left = Math.max(0, Math.ceil((t.end - Date.now())/1000));
+  if(t.left <= 0){ clearInterval(t.iv); t.running = false; t.done = true; alarm(t); }
+  updTimers();
+}
+function tToggle(id){
+  const t = TIMERS[id]; if(!t) return;
+  if(t.running){
+    t.left = Math.max(0, Math.ceil((t.end - Date.now())/1000));
+    t.running = false; clearInterval(t.iv);
+  }else{
+    if(t.left <= 0) t.left = t.def.sec;
+    t.done = false;
+    t.end = Date.now() + t.left*1000;
+    t.running = true;
+    initAudio();
+    clearInterval(t.iv);
+    t.iv = setInterval(() => tick(id), 250);
+  }
+  updTimers();
+}
+function tReset(id){
+  const t = TIMERS[id]; if(!t) return;
+  clearInterval(t.iv);
+  t.running = false; t.done = false; t.left = t.def.sec;
+  updTimers();
+}
+function updTimers(){
+  let first = null;
+  Object.keys(TIMERS).forEach(id => {
+    const t = TIMERS[id];
+    const big = $('#tbig-' + id);
+    if(big){ big.textContent = fmtT(t.left); big.classList.toggle('done', t.done); }
+    const ring = $('#tring-' + id);
+    if(ring){ ring.style.setProperty('--p', String(t.left / t.def.sec * 100)); ring.classList.toggle('run', t.running); }
+    const btn = $('#tbtn-' + id);
+    if(btn) btn.textContent = t.running ? 'Pause' : (t.left < t.def.sec && t.left > 0 ? 'Weiter' : 'Start');
+    if(t.running && (!first || t.left < first.left)) first = t;
+  });
+  const pill = $('#pill');
+  pill.classList.toggle('on', !!first);
+  if(first) pill.textContent = '⏱ ' + first.def.label + ' ' + fmtT(first.left);
+}
+let toastT;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 6000);
+}
+
+/* ---------- Display an lassen ---------- */
+let wl = null;
+async function wake(on){
+  try{
+    if(on){
+      if('wakeLock' in navigator && !wl){
+        wl = await navigator.wakeLock.request('screen');
+        wl.addEventListener('release', () => { wl = null; });
+      }
+    }else if(wl){
+      await wl.release(); wl = null;
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && state.tab === 'kochen') wake(true);
+});
+
+/* ---------- Rendern ---------- */
+function renderZutaten(){
+  const c = ctx(), f = c.f;
+  const list = R.ing.filter(i => shown(i, c));
+  const todo = list.filter(i => !state.have[i.id]).length;
+  const chips = val(R.intro.chips, c);
+  let h = '';
+  h += '<section class="card"><h2>' + R.intro.h + '</h2><p class="lead">' + R.intro.text + '</p>' +
+       '<div class="chips">' + chips.map(x => '<span class="chip">' + x + '</span>').join('') + '</div></section>';
+
+  if(ST || (R.portions && R.portions.length > 1) || R.option){
+    h += '<section class="card"><h3>Anpassen</h3>';
+    if(ST){
+      const lab = state.n === 1 ? ST.unit1 : ST.unit;
+      h += '<div class="stepper"><button class="rnd" data-act="dec" aria-label="Eine ' + ST.unit1 + ' weniger"' + (state.n <= ST.min ? ' disabled' : '') + '>−</button>' +
+           '<div class="qval"><input id="nin" type="number" inputmode="numeric" min="' + ST.min + '" max="' + ST.max + '" value="' + state.n + '" aria-label="Anzahl ' + ST.unit + '" data-act="nin"><span>' + lab + '</span></div>' +
+           '<button class="rnd" data-act="inc" aria-label="Eine ' + ST.unit1 + ' mehr"' + (state.n >= ST.max ? ' disabled' : '') + '>+</button></div>';
+      if(ST.quick && ST.quick.length){
+        h += '<div class="chips quick">' + ST.quick.map(v => '<button class="chip" data-act="setn" data-v="' + v + '" aria-pressed="' + (v === state.n) + '">' + v + '</button>').join('') + '</div>';
+      }
+      if(ST.note) h += '<p class="fine">' + ST.note + ' (' + ST.min + ' bis ' + ST.max + ')</p>';
+    }else if(R.portions && R.portions.length > 1){
+      const idx = Math.max(0, R.portions.findIndex(p => p.f === state.f));
+      h += '<div class="seg" style="--n:' + R.portions.length + ';--i:' + idx + '" role="group" aria-label="Portionen"><i class="ind"></i>' +
+           R.portions.map(p => '<button data-act="f" data-v="' + p.f + '" aria-pressed="' + (p.f === state.f) + '">' + p.label + (p.small ? '<small>' + p.small + '</small>' : '') + '</button>').join('') + '</div>';
+    }
+    if(R.option){
+      h += '<label class="sw"><input type="checkbox" role="switch" data-act="opt"' + (state.o ? ' checked' : '') + '><span><b>' + R.option.label + '</b>' + (R.option.small ? '<small>' + R.option.small + '</small>' : '') + '</span></label>';
+    }
+    h += '</section>';
+  }
+
+  h += '<section class="card"><h3>Einkaufsliste (Rewe)</h3><p class="fine" style="margin:0 0 4px">Haken = hab ich schon zu Hause.</p>';
+  R.areas.forEach(a => {
+    const items = list.filter(i => i.area === a);
+    if(!items.length) return;
+    h += '<div class="area">' + a + '</div>';
+    items.forEach(i => {
+      const q = i.fixed ? i.fixed : amt(perOf(i, c), i.unit, i.ceil);
+      const have = !!state.have[i.id];
+      h += '<label class="row' + (have ? ' have' : '') + '">' +
+           '<input type="checkbox" data-act="have" data-id="' + i.id + '"' + (have ? ' checked' : '') + '>' +
+           '<span class="box" aria-hidden="true"></span>' +
+           '<span class="nm"><b>' + i.name + '</b></span>' +
+           '<span class="qty">' + q + '</span></label>';
+    });
+  });
+  h += '<div class="count">' + (todo ? 'Noch zu besorgen: <b>' + todo + '</b> von ' + list.length : '<b>Alles da.</b> Du kannst loslegen.') + '</div></section>';
+
+  h += '<section class="card"><h3>Zubehör</h3><ul class="tools">' +
+       R.tools(c).map(t => '<li><b>' + t[0] + '</b>' + t[1] + '</li>').join('') + '</ul></section>';
+
+  h += '<button class="btn primary" style="width:100%;flex:none" data-act="tab" data-v="kochen">Los geht’s: Kochen starten</button>';
+  $('#p-zutaten').innerHTML = h;
+}
+
+function renderKochen(){
+  const S = steps();
+  const n = S.length - 1;
+  const i = Math.min(state.step, S.length - 1);
+  const s = S[i];
+  let h = '';
+  if(s.done){
+    h += '<div class="progbar"><i style="width:100%"></i></div>';
+    h += '<section class="card step done-card"><div class="big">' + s.icon + '</div><h2>' + s.title + '</h2><div class="left">' +
+         '<div class="check"><span>So isst du sie</span>' + R.essen + '</div>' +
+         '<div class="extra"><span>Haltbarkeit</span>Hält im Kühlschrank bis ca. <b>' + BIS + '</b> (' + R.haltTage + ' Tage). ' + (R.haltNote || '') + '</div>' +
+         '<div class="extra"><span>Nachbesprechung</span>Schreib mir kurz, wie es geworden ist (gern mit Foto). Dann trage ich es in den Kochlog ein und passe das Rezept an.</div>' +
+         '</div></section>';
+  }else{
+    h += '<div class="progbar"><i style="width:' + ((i+1)/n*100) + '%"></i></div>';
+    h += '<section class="card step"><div class="shead"><div class="ico">' + s.icon + '</div><div><div class="stepno">Schritt ' + (i+1) + ' von ' + n + '</div><h2>' + s.title + '</h2></div></div>';
+    if(s.need && s.need.length){
+      h += '<div class="need"><h3>Bereitlegen</h3><ul>' + s.need.map(x => '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>').join('') + '</ul></div>';
+    }
+    h += '<p>' + s.text + '</p>';
+    if(s.pan) h += '<div class="pan">🔥 ' + s.pan + '</div>';
+    if(s.tmNote) h += '<p class="tmnote">' + s.tmNote + '</p>';
+    if(s.tm){
+      s.tm.forEach(t => {
+        h += '<div class="tm"><div><small>Zeit</small><b>' + t.z + '</b></div><div><small>Temp.</small><b>' + t.t + '</b></div><div><small>Richtung</small><b>' + t.d + '</b></div><div><small>Stufe</small><b>' + t.s + '</b></div></div>';
+      });
+    }
+    if(s.timer){
+      const t = timerOf(s.timer), id = s.timer.id;
+      h += '<div class="timer"><div class="ring' + (t.running ? ' run' : '') + '" id="tring-' + id + '" style="--p:' + (t.left / s.timer.sec * 100) + '"><span class="tbig" id="tbig-' + id + '">' + fmtT(t.left) + '</span></div>' +
+           '<div class="tinfo"><div class="tlabel">Timer · ' + s.timer.label + '</div><div class="tbtns">' +
+           '<button class="btn small primary" id="tbtn-' + id + '" data-act="tstart" data-id="' + id + '">Start</button>' +
+           '<button class="btn small" data-act="treset" data-id="' + id + '" aria-label="Timer zurücksetzen">↺</button></div></div></div>';
+    }
+    if(s.check) h += '<div class="check"><span>So erkennst du, dass es passt</span>' + s.check + '</div>';
+    if(s.extra) h += '<div class="extra"><span>' + s.extra.label + '</span>' + s.extra.text + '</div>';
+    h += '</section>';
+  }
+  $('#p-kochen').innerHTML = h;
+  $('#bprev').disabled = (i === 0);
+  const nx = $('#bnext');
+  nx.textContent = s.done ? 'Von vorn' : (i === n-1 ? 'Fertig ✓' : 'Weiter');
+  nx.dataset.act = s.done ? 'restart' : 'next';
+  updTimers();
+}
+
+function renderInfos(){
+  const c = ctx();
+  const cur = R.nutr.cur(c);
+  const row = R.nutr.rows.find(r => r.id === cur) || R.nutr.rows[0];
+  let h = '';
+  h += '<section class="card"><h2>Nährwerte pro ' + (ST ? ST.unit1 : 'Portion') + '</h2>' +
+       '<div class="nut"><div class="nt k"><b>' + (row.est ? 'ca. ' : '') + row.kcal + '</b><span>kcal</span></div>' +
+       '<div class="nt"><b>' + (row.est ? 'ca. ' : '') + row.p + ' g</b><span>Eiweiß</span></div>' +
+       '<div class="nt"><b>' + row.kh + ' g</b><span>KH</span></div>' +
+       '<div class="nt"><b>' + row.f + ' g</b><span>Fett</span></div></div>';
+  if(row.src) h += '<p class="fine" style="margin-top:6px">' + row.src + '</p>';
+  if(R.nutr.rows.length > 1){
+    h += '<table><thead><tr><th></th><th>kcal</th><th>Eiweiß</th><th>KH</th><th>Fett</th></tr></thead><tbody>' +
+         R.nutr.rows.map(r => '<tr' + (r.id === cur ? ' class="cur"' : '') + '><td>' + r.label + '</td><td>' + (r.est ? '≈' : '') + r.kcal + '</td><td>' + (r.est ? '≈' : '') + r.p + ' g</td><td>' + r.kh + ' g</td><td>' + r.f + ' g</td></tr>').join('') +
+         '</tbody></table>';
+  }
+  h += '<p class="fine">' + R.nutr.note + '</p></section>';
+  h += '<section class="card"><h2>Haltbarkeit</h2><ul class="list">' + R.haltbar(c).map(x => '<li>' + x + '</li>').join('') + '</ul></section>';
+  if(R.neu){
+    h += '<section class="card"><h2>' + R.neu.title + '</h2><ul class="list">' + R.neu.items.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+         (R.neu.note ? '<p class="fine">' + R.neu.note + '</p>' : '') + '</section>';
+  }
+  if(R.tipps && R.tipps.length){
+    h += '<section class="card"><h2>Tipps &amp; typische Fehler</h2><ul class="list">' + R.tipps.map(x => '<li>' + x + '</li>').join('') + '</ul></section>';
+  }
+  if(R.quelle) h += '<p class="fine" style="padding:0 6px">' + R.quelle + '</p>';
+  $('#p-infos').innerHTML = h;
+}
+
+const TABS = ['zutaten','kochen','infos'];
+function renderAll(){
+  renderZutaten(); renderKochen(); renderInfos();
+  $('#sub').textContent = val(R.sub, ctx());
+  TABS.forEach(k => {
+    $('#p-' + k).hidden = (state.tab !== k);
+    $('#t-' + k).setAttribute('aria-selected', state.tab === k);
+  });
+  $('#tabsin').style.setProperty('--i', String(TABS.indexOf(state.tab)));
+  $('#stepnav').classList.toggle('on', state.tab === 'kochen');
+  $('#main').classList.toggle('kochen', state.tab === 'kochen');
+}
+function setTab(t){
+  state.tab = t;
+  renderAll();
+  wake(t === 'kochen');
+  window.scrollTo({top:0, behavior:'auto'});
+}
+function setN(v){
+  if(!ST) return;
+  v = Math.round(Number(v));
+  if(!isFinite(v)) v = state.n;
+  state.n = Math.min(ST.max, Math.max(ST.min, v));
+  state.step = 0;
+  save(); renderAll();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if(!b || b.tagName === 'INPUT') return;
+  const act = b.dataset.act;
+  if(act === 'tab') setTab(b.dataset.v);
+  else if(act === 'f'){ state.f = +b.dataset.v; save(); renderAll(); }
+  else if(act === 'inc') setN(state.n + 1);
+  else if(act === 'dec') setN(state.n - 1);
+  else if(act === 'setn') setN(+b.dataset.v);
+  else if(act === 'next'){ state.step = Math.min(state.step + 1, steps().length - 1); renderAll(); window.scrollTo({top:0}); }
+  else if(act === 'prev'){ state.step = Math.max(state.step - 1, 0); renderAll(); window.scrollTo({top:0}); }
+  else if(act === 'restart'){ state.step = 0; Object.keys(TIMERS).forEach(tReset); renderAll(); window.scrollTo({top:0}); }
+  else if(act === 'tstart') tToggle(b.dataset.id);
+  else if(act === 'treset') tReset(b.dataset.id);
+  else if(act === 'pill') setTab('kochen');
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(!t.dataset || !t.dataset.act) return;
+  if(t.dataset.act === 'opt'){ state.o = t.checked; save(); renderAll(); }
+  else if(t.dataset.act === 'have'){ state.have[t.dataset.id] = t.checked; save(); renderZutaten(); }
+  else if(t.dataset.act === 'nin') setN(t.value);
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target && e.target.id === 'nin'){ e.preventDefault(); e.target.blur(); }
+});
+document.addEventListener('focusin', e => {
+  if(e.target && e.target.id === 'nin') e.target.select();
+});
+
+document.title = R.title + ' · Hannes’ Küche';
+$('#h1').textContent = R.title;
+renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a2c1d">
+<title>Skyr-Brownie-Bowl · Hannes' Küche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brown:#4a2c1d; --brown-2:#6a4430; --gold:#e3a23b; --gold-soft:#f6dca8;
+  --cream:#fbf3e4; --card:#fffaf0; --line:#ecd9b8; --ink:#3a2216; --muted:#7d5f4a;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Rubik',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45;font-size:17px}
+button{font-family:inherit}
+b{font-weight:600}
+
+/* Kopf */
+header{background:var(--brown);color:var(--cream);padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto}
+h1{font-size:1.4rem;margin:0;font-weight:700;letter-spacing:.2px;line-height:1.2}
+.sub{color:var(--gold-soft);font-size:.9rem;margin-top:3px}
+.pill{display:none;background:var(--gold);color:var(--brown);border:0;border-radius:999px;padding:9px 14px;font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;min-height:40px}
+.pill.on{display:inline-flex;align-items:center;gap:6px}
+
+/* Tabs */
+.tabs{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:1px solid var(--line)}
+.tabs-in{display:flex;gap:6px;padding:8px 12px;max-width:640px;margin:0 auto}
+.tab{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-weight:500;font-size:1rem;cursor:pointer}
+.tab[aria-selected=true]{background:var(--brown);color:var(--gold)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+main.kochen{padding-bottom:130px}
+.panel[hidden]{display:none}
+
+/* Karten */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
+.card h2{margin:0 0 8px;font-size:1.2rem;line-height:1.25}
+.card h3{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.lead{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--gold-soft);color:var(--brown);border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:500}
+
+/* Steuerung */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:5px}
+.seg button{min-height:52px;border:0;border-radius:10px;background:transparent;color:var(--brown);font-weight:500;font-size:1rem;cursor:pointer;line-height:1.2}
+.seg button small{display:block;font-size:.78rem;color:var(--muted);font-weight:400}
+.seg button[aria-pressed=true]{background:var(--brown);color:var(--gold)}
+.seg button[aria-pressed=true] small{color:var(--gold-soft)}
+.sw{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:48px;cursor:pointer}
+.sw input{width:24px;height:24px;accent-color:var(--brown);flex:none}
+.sw small{display:block;color:var(--muted);font-size:.84rem}
+
+/* Listen */
+.tools{margin:0;padding:0;list-style:none}
+.tools li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tools li:last-child{border:0}
+.tools b{min-width:3.6rem;color:var(--brown)}
+.area{margin:14px 0 2px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.row{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);min-height:58px;cursor:pointer}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:28px;height:28px;border-radius:9px;border:2px solid var(--brown-2);background:#fff;display:grid;place-items:center;flex:none}
+.row input:checked + .box{background:var(--gold);border-color:var(--gold)}
+.row input:checked + .box::after{content:'✓';color:var(--brown);font-weight:700;font-size:1.05rem}
+.row input:focus-visible + .box{outline:3px solid var(--brown);outline-offset:2px}
+.nm small{display:block;color:var(--muted);font-size:.84rem;line-height:1.3}
+.qty{font-weight:600;color:var(--brown);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.row.have .nm b,.row.have .qty{text-decoration:line-through;color:var(--muted)}
+.count{margin:12px 0 0;padding:10px 14px;background:var(--brown);color:var(--cream);border-radius:12px;font-size:.95rem}
+.count b{color:var(--gold)}
+
+/* Kochmodus */
+.prog{margin-bottom:12px}
+.progbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progbar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .25s}
+.progtxt{margin-top:6px;font-size:.85rem;color:var(--muted);font-weight:500}
+.step h2{font-size:1.35rem}
+.need{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.need ul{margin:0;padding:0;list-style:none}
+.need li{display:flex;gap:10px;padding:3px 0}
+.need li b{min-width:4.6rem;color:var(--brown);font-variant-numeric:tabular-nums}
+.step p{margin:0 0 10px}
+.ul{margin:8px 0 0;padding-left:20px}
+.ul li{margin:3px 0}
+.tmnote{margin:0 0 6px;font-size:.9rem;color:var(--muted)}
+.tm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
+.tm div{background:var(--brown);color:var(--cream);border-radius:12px;padding:8px 4px 9px;text-align:center;min-width:0}
+.tm small{display:block;color:var(--gold-soft);font-size:.66rem;text-transform:uppercase;letter-spacing:.06em}
+.tm b{display:block;color:var(--gold);font-size:.98rem;overflow-wrap:anywhere}
+.pan{display:inline-block;background:var(--brown);color:var(--gold);border-radius:12px;padding:9px 14px;font-weight:600;margin:2px 0 12px}
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--cream);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.tbig{font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brown);line-height:1}
+.tbig.done{color:#a33a1d}
+.tbtns{display:flex;gap:8px;margin-left:auto}
+.check,.extra{border-left:4px solid var(--gold);padding:6px 0 6px 12px;margin:0 0 10px}
+.extra{border-color:var(--brown-2)}
+.check span,.extra span{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.done-card{text-align:center}
+.done-card .big{font-size:2.6rem;line-height:1.1}
+.done-card .left{text-align:left}
+
+.btn{min-height:54px;border-radius:14px;border:2px solid var(--brown);background:var(--card);color:var(--brown);font-weight:600;font-size:1.05rem;padding:0 18px;cursor:pointer}
+.btn.primary{flex:1;background:var(--gold);border-color:var(--gold)}
+.btn.small{min-height:44px;font-size:.95rem;padding:0 14px}
+.btn[disabled]{opacity:.4;cursor:default}
+.stepnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:none;padding:22px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(251,243,228,0),var(--cream) 38%)}
+.stepnav.on{display:block}
+.stepnav-in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+
+/* Infos */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+tr.cur td{background:var(--gold-soft);font-weight:600}
+.fine{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.list{margin:0;padding-left:20px}
+.list li{margin:5px 0}
+
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;visibility:hidden;background:var(--gold);color:var(--brown);font-weight:600;padding:12px 18px;border-radius:14px;z-index:60;transition:transform .25s,opacity .25s,visibility .25s;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(74,44,29,.3)}
+#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+@media (max-width:400px){
+  .tm{grid-template-columns:repeat(2,1fr)}
+  body{font-size:16.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div>
+      <h1>Skyr-Brownie-Bowl</h1>
+      <div class="sub">v2 · Meal Prep · ca. 20 Min.</div>
+    </div>
+    <button class="pill" id="pill" data-act="pill" aria-label="Timer anzeigen"></button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Bereiche">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-act="tab" data-v="zutaten" id="t-zutaten">🛒 Zutaten</button>
+    <button class="tab" role="tab" data-act="tab" data-v="kochen" id="t-kochen">🍳 Kochen</button>
+    <button class="tab" role="tab" data-act="tab" data-v="infos" id="t-infos">📊 Infos</button>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="panel" id="p-zutaten" role="tabpanel" aria-labelledby="t-zutaten"></div>
+  <div class="panel" id="p-kochen" role="tabpanel" aria-labelledby="t-kochen" hidden></div>
+  <div class="panel" id="p-infos" role="tabpanel" aria-labelledby="t-infos" hidden></div>
+</main>
+
+<div class="stepnav" id="stepnav">
+  <div class="stepnav-in">
+    <button class="btn" id="bprev" data-act="prev">Zurück</button>
+    <button class="btn primary" id="bnext" data-act="next">Weiter</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Daten ---------- */
+// Mengen pro Portion. Alles andere wird mit f (1 oder 4) multipliziert.
+const ING = [
+  {id:'skyr',   area:'Kühlregal',        name:'Skyr natur',                       per:250, unit:'g',
+   hint:f=> f>1 ? 'Becher gibt es meist mit 450–500 g. Bei 450 g nimm 3 Becher.' : '1 Becher (meist 450–500 g), du brauchst 250 g. Kein Vanille-Skyr!'},
+  {id:'milch',  area:'Kühlregal',        name:'Milch 1,5 %',                      per:20,  unit:'ml',
+   hint:()=> 'Packung 1 l, du brauchst nur einen Schluck'},
+  {id:'beeren', area:'Tiefkühl',         name:'TK-Beeren',                        per:80,  unit:'g',
+   hint:f=> 'Beutelgröße prüfen, du brauchst ' + (80*f) + ' g'},
+  {id:'hafer',  area:'Trocken & Backen', name:'Haferflocken kernig',              per:15,  unit:'g',
+   hint:f=> 'für den Crunch, du brauchst ' + (15*f) + ' g'},
+  {id:'kakao',  area:'Trocken & Backen', name:'Kakaopulver, ungesüßt',            per:8,   unit:'g',
+   hint:f=> 'stark entölt, kein Trinkschokopulver. Du brauchst ' + (8*f) + ' g'},
+  {id:'schoko', area:'Trocken & Backen', name:'Schokotröpfchen Zartbitter',       per:10,  unit:'g',
+   hint:f=> 'Rewe Beste Wahl, 52 % Kakao, Packung 100 g. Du brauchst ' + (10*f) + ' g'},
+  {id:'vanille',area:'Trocken & Backen', name:'Vanilleextrakt oder -paste',       per:0.5, unit:'TL',
+   hint:()=> 'kein Vanillezucker, der macht es zu süß'},
+  {id:'whey',   area:'Trocken & Backen', name:'Vanille-Whey (optional)',          per:15,  unit:'g',
+   hint:f=> 'für +12 g Eiweiß pro Glas. Du brauchst ' + (15*f) + ' g'},
+  {id:'honig',  area:'Dosen & Gläser',   name:'Honig',                            per:10,  unit:'g',
+   hint:f=> 'du brauchst ' + (10*f) + ' g'},
+  {id:'salz',   area:'Gewürze & Basics', name:'Salz',                             fixed:'1 Prise',
+   hint:()=> 'verstärkt den Schoko-Geschmack'}
+];
+const AREAS = ['Kühlregal','Tiefkühl','Trocken & Backen','Dosen & Gläser','Gewürze & Basics'];
+
+// Nährwerte pro Portion (Schätzung)
+const NUTR = {
+  ohne:{kcal:385, p:33, kh:41, f:6},
+  mit: {kcal:440, p:45, kh:41, f:7}
+};
+
+/* ---------- Zustand ---------- */
+const state = {f:4, whey:false, tab:'zutaten', step:0, have:{}};
+try{
+  const s = JSON.parse(localStorage.getItem('skyr-brownie-v2') || '{}');
+  if(s.f===1 || s.f===4) state.f = s.f;
+  if(typeof s.whey==='boolean') state.whey = s.whey;
+  if(s.have && typeof s.have==='object') state.have = s.have;
+}catch(e){}
+function save(){
+  try{ localStorage.setItem('skyr-brownie-v2', JSON.stringify({f:state.f, whey:state.whey, have:state.have})); }catch(e){}
+}
+
+/* ---------- Helfer ---------- */
+const $ = s => document.querySelector(s);
+function fmtNum(n){
+  const w = Math.floor(n), fr = n - w;
+  if(Math.abs(fr-0.5) < 1e-9) return (w ? String(w) : '') + '½';
+  return String(Math.round(n*10)/10).replace('.', ',');
+}
+function amt(per, unit, f){ return fmtNum(per * (f || state.f)) + ' ' + unit; }
+function A(id){ const i = ING.find(x => x.id === id); return amt(i.per, i.unit); }
+function dd(d){ return String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.'; }
+const TODAY = dd(new Date());
+const BIS = dd(new Date(Date.now() + 3*864e5));
+
+/* ---------- Schritte ---------- */
+function steps(){
+  const f = state.f, w = state.whey, many = f > 1;
+  const gl = many ? '4 Gläser' : '1 Glas';
+  const S = [];
+
+  S.push({icon:'🧺', title:'Alles bereitlegen',
+    need:[
+      [many?'4×':'1×','Schraubglas, 400–500 ml'],
+      ['1×','Pfanne (ohne Fett)'],
+      ['1×', many ? 'Thermomix-Mixtopf mit Spatel' : 'Schüssel + Schneebesen oder Löffel'],
+      ['1×','kleine Dose für den Topping-Mix'],
+      ['1×','Küchenwaage'],
+      ['1×','Malerkrepp + Stift']
+    ],
+    text:'Stell alle Zutaten aus dem Tab <b>Zutaten</b> auf die Arbeitsfläche. Skyr, Milch und Beeren bleiben noch kalt, bis du sie brauchst.',
+    check:'Alles steht bereit und nichts fehlt. Falls doch: Tab „Zutaten“ prüfen.'});
+
+  S.push({icon:'🥣', title:'Crunch rösten',
+    need:[[A('hafer'),'Haferflocken kernig']],
+    text:'Haferflocken <b>ohne Fett</b> in die trockene Pfanne. Mittlere Hitze, ständig rühren.',
+    pan:'Pfanne · mittlere Hitze · 3–4 Min.',
+    timer:true,
+    check:'Es duftet nussig und die Flocken sind hellgoldbraun, nicht dunkel.',
+    extra:{label:'Währenddessen', text:'Gläser mit Malerkrepp beschriften: „Skyr-Brownie ' + TODAY + '“. Wenn der Timer klingelt, kippst du den Crunch sofort in eine flache Schale (nicht in der heißen Pfanne lassen) und lässt ihn kalt werden.'}});
+
+  const cn = [[A('skyr'),'Skyr natur'],[A('milch'),'Milch 1,5 %'],[A('kakao'),'Kakao, ungesüßt'],[A('honig'),'Honig'],[A('vanille'),'Vanilleextrakt'],['1 Prise','Salz']];
+  if(w) cn.push([A('whey'),'Vanille-Whey']);
+  S.push({icon:'🍫', title:'Brownie-Creme mixen', need:cn,
+    text: many
+      ? 'Alles direkt in den Mixtopf einwiegen, <b>Skyr zuerst</b>. Deckel zu, Messbecher rein.'
+      : 'Alles in die Schüssel geben' + (w ? ' (Whey zuerst mit der Milch glatt rühren, dann der Rest)' : '') + ' und mit Schneebesen oder Löffel <b>ca. 1 Min.</b> glatt rühren.',
+    tm: many ? [{z:'20 Sek.', t:'–', d:'Rechtslauf', s:'3'}] : null,
+    check:'Keine Kakao-Klümpchen mehr. Die Creme sieht aus wie Brownie-Teig: gleichmäßig dunkelbraun.',
+    extra: many ? {label:'Tipp', text:'Rand mit dem Spatel abstreifen. Wenn noch helle Streifen zu sehen sind: nochmal 10 Sek. / Stufe 3.'} : null});
+
+  const k = many ? '1 TL Kakao' : '½ TL Kakao', h = many ? '1 TL Honig' : '½ TL Honig';
+  S.push({icon:'👅', title:'Abschmecken',
+    need:[['1×','sauberer Löffel'],[k,'nur falls nötig'],[h,'nur falls nötig']],
+    text:'Probier einen Löffel. <b>Du entscheidest:</b><ul class="ul"><li>Zu herb? → ' + h + ' dazu</li><li>Zu wenig Brownie? → ' + k + ' dazu</li><li>Passt? → direkt weiter</li></ul>',
+    tmNote: many ? 'Nur wenn du etwas nachgelegt hast:' : 'Nur wenn du etwas nachgelegt hast: kurz umrühren.',
+    tm: many ? [{z:'5 Sek.', t:'–', d:'Rechtslauf', s:'3'}] : null,
+    check:'Es schmeckt nach Schoko-Brownie mit frischer Skyr-Note. Die Beeren bringen später noch Säure und Süße dazu.'});
+
+  S.push({icon:'🫙', title:'In die Gläser füllen',
+    need:[[many?'4×':'1×','beschriftetes Glas']],
+    text: many
+      ? 'Glas auf die Waage, Tara drücken und <b>ca. ' + (w?305:290) + ' g</b> Creme einfüllen. Das Gleiche für alle 4 Gläser.'
+      : 'Die Creme in das beschriftete Glas füllen.',
+    check:'Die Creme liegt glatt im Glas und es bleiben ca. 2 cm Luft bis zum Rand für die Beeren.',
+    extra:{label:'Tipp', text:'Ränder mit Küchenpapier abwischen, dann schließt der Deckel sauber.'}});
+
+  S.push({icon:'🫐', title:'Beeren drauf',
+    need:[[many ? A('beeren') : '80 g', 'TK-Beeren' + (many ? ' (je Glas 80 g)' : '') + ', direkt aus dem Tiefkühler']],
+    text:(many ? 'Je Glas <b>80 g</b>' : '<b>80 g</b>') + ' gefrorene Beeren auf die Creme legen. <b>Nicht unterrühren.</b>',
+    check:'Die Beeren liegen als Deckel obenauf. Im Kühlschrank tauen sie auf und werden zur Beerensoße.'});
+
+  S.push({icon:'🍫', title:'Topping-Dose füllen',
+    need:[[A('hafer'),'Crunch (abgekühlt) aus Schritt 2'],[A('schoko'),'Schokotröpfchen Zartbitter']],
+    text:'Crunch und Schokotröpfchen in die Dose geben, Deckel zu und kurz schütteln.',
+    check:'Der Crunch ist ganz kalt (anfassen!). Sonst schmilzt die Schoko und alles klebt zusammen.'});
+
+  S.push({icon:'❄️', title:'Kühlschrank & Aufräumen',
+    text:'Gläser verschließen und in die <b>kälteste Zone</b> stellen. Die Topping-Dose kommt in den Schrank: trocken und kühl.',
+    check: gl + ' stehen im Kühlschrank, die Dose steht trocken im Schrank.',
+    extra:{label:'Gleich erledigen', text:(many ? 'Mixtopf' : 'Schüssel') + ' sofort mit kaltem Wasser ausspülen. Skyr mit Kakao trocknet sonst fest.'}});
+
+  S.push({done:true, icon:'🎉', title:'Fertig!'});
+  return S;
+}
+
+/* ---------- Timer ---------- */
+const T = {sec:240, left:240, running:false, end:0, iv:null, ctx:null, done:false};
+function fmtT(s){ return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
+function initAudio(){
+  try{
+    T.ctx = T.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if(T.ctx.state === 'suspended') T.ctx.resume();
+  }catch(e){}
+}
+function alarm(){
+  try{ if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]); }catch(e){}
+  try{
+    const c = T.ctx;
+    if(c){
+      for(let i=0;i<4;i++){
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        o.connect(g); g.connect(c.destination);
+        const t = c.currentTime + i*0.5;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.4, t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.35);
+        o.start(t); o.stop(t+0.4);
+      }
+    }
+  }catch(e){}
+  toast('⏰ Zeit um: Crunch aus der Pfanne!');
+}
+function tick(){
+  const left = Math.max(0, Math.ceil((T.end - Date.now())/1000));
+  T.left = left;
+  if(left <= 0){
+    clearInterval(T.iv); T.running = false; T.done = true;
+    alarm();
+  }
+  updTimer();
+}
+function tToggle(){
+  if(T.running){
+    T.left = Math.max(0, Math.ceil((T.end - Date.now())/1000));
+    T.running = false; clearInterval(T.iv);
+  }else{
+    if(T.left <= 0){ T.left = T.sec; }
+    T.done = false;
+    T.end = Date.now() + T.left*1000;
+    T.running = true;
+    initAudio();
+    clearInterval(T.iv);
+    T.iv = setInterval(tick, 250);
+  }
+  updTimer();
+}
+function tReset(){
+  clearInterval(T.iv);
+  T.running = false; T.done = false; T.left = T.sec;
+  updTimer();
+}
+function updTimer(){
+  const txt = fmtT(T.left);
+  const big = $('#tbig');
+  if(big){ big.textContent = txt; big.classList.toggle('done', T.done); }
+  const btn = $('#tbtn');
+  if(btn) btn.textContent = T.running ? 'Pause' : (T.left < T.sec && T.left > 0 ? 'Weiter' : 'Start');
+  const pill = $('#pill');
+  pill.classList.toggle('on', T.running);
+  pill.textContent = '⏱ ' + txt;
+}
+let toastT;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 6000);
+}
+
+/* ---------- Display an lassen ---------- */
+let wl = null;
+async function wake(on){
+  try{
+    if(on){
+      if('wakeLock' in navigator && !wl){
+        wl = await navigator.wakeLock.request('screen');
+        wl.addEventListener('release', () => { wl = null; });
+      }
+    }else if(wl){
+      await wl.release(); wl = null;
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && state.tab === 'kochen') wake(true);
+});
+
+/* ---------- Rendern ---------- */
+function renderZutaten(){
+  const f = state.f;
+  const list = ING.filter(i => i.id !== 'whey' || state.whey);
+  const todo = list.filter(i => !state.have[i.id]).length;
+  let h = '';
+  h += '<section class="card"><h2>Brownie-Skyr im Glas</h2>' +
+       '<p class="lead">Cremige Skyr mit Kakao und Vanille, Beeren obendrauf. Crunch und Schoko liegen separat, damit nichts matschig wird.</p>' +
+       '<div class="chips"><span class="chip">⏱ ca. 20 Min.</span><span class="chip">🥄 kein Backen</span><span class="chip">❄️ 3 Tage Kühlschrank</span></div></section>';
+
+  h += '<section class="card"><h3>Wie viel?</h3>' +
+       '<div class="seg" role="group" aria-label="Portionen">' +
+       '<button data-act="f" data-v="1" aria-pressed="' + (f===1) + '">1 Portion</button>' +
+       '<button data-act="f" data-v="4" aria-pressed="' + (f===4) + '">4 Gläser<small>Meal Prep</small></button></div>' +
+       '<label class="sw"><input type="checkbox" data-act="whey"' + (state.whey ? ' checked' : '') + '><span>Mit Vanille-Whey<small>optional: +12 g Eiweiß pro Glas</small></span></label></section>';
+
+  h += '<section class="card"><h3>Einkaufsliste (Rewe)</h3>' +
+       '<p class="fine" style="margin:0 0 4px">Haken = hab ich schon zu Hause.</p>';
+  AREAS.forEach(a => {
+    const items = list.filter(i => i.area === a);
+    if(!items.length) return;
+    h += '<div class="area">' + a + '</div>';
+    items.forEach(i => {
+      const q = i.fixed ? i.fixed : amt(i.per, i.unit);
+      const have = !!state.have[i.id];
+      h += '<label class="row' + (have ? ' have' : '') + '">' +
+           '<input type="checkbox" data-act="have" data-id="' + i.id + '"' + (have ? ' checked' : '') + '>' +
+           '<span class="box" aria-hidden="true"></span>' +
+           '<span class="nm"><b>' + i.name + '</b><small>' + i.hint(f) + '</small></span>' +
+           '<span class="qty">' + q + '</span></label>';
+    });
+  });
+  h += '<div class="count">' + (todo ? 'Noch zu besorgen: <b>' + todo + '</b> von ' + list.length : '<b>Alles da.</b> Du kannst loslegen.') + '</div></section>';
+
+  h += '<section class="card"><h3>Zubehör</h3><ul class="tools">' +
+       '<li><b>' + (f>1?'4×':'1×') + '</b>Schraubglas, 400–500 ml</li>' +
+       '<li><b>1×</b>Pfanne (ohne Fett)</li>' +
+       '<li><b>1×</b>' + (f>1 ? 'Thermomix mit Spatel' : 'Schüssel + Schneebesen oder Löffel') + '</li>' +
+       '<li><b>1×</b>kleine Dose für den Topping-Mix</li>' +
+       '<li><b>1×</b>Küchenwaage, Malerkrepp + Stift</li></ul></section>';
+
+  h += '<button class="btn primary" style="width:100%" data-act="tab" data-v="kochen">Los geht’s: Kochen starten</button>';
+  $('#p-zutaten').innerHTML = h;
+}
+
+function renderKochen(){
+  const S = steps();
+  const n = S.length - 1;
+  const i = Math.min(state.step, S.length - 1);
+  const s = S[i];
+  let h = '';
+  if(s.done){
+    h += '<section class="card step done-card"><div class="big">' + s.icon + '</div><h2>' + s.title + '</h2>' +
+         '<div class="left">' +
+         '<div class="check"><span>So isst du sie</span>Glas auf, Beerensoße unterrühren und <b>2 EL (ca. 25 g) Topping</b> drauf. Kalt essen, nicht aufwärmen.</div>' +
+         '<div class="extra"><span>Haltbarkeit</span>Gläser halten im Kühlschrank bis ca. <b>' + BIS + '</b> (3 Tage). Nicht einfrieren, Skyr wird sonst körnig.</div>' +
+         '<div class="extra"><span>Nachbesprechung</span>Schreib mir kurz, wie sie geworden ist (gern mit Foto). Dann trage ich es in den Kochlog ein und passe das Rezept an.</div>' +
+         '</div></section>';
+  }else{
+    h += '<div class="prog"><div class="progbar"><i style="width:' + ((i+1)/n*100) + '%"></i></div><div class="progtxt">Schritt ' + (i+1) + ' von ' + n + '</div></div>';
+    h += '<section class="card step"><h2>' + s.icon + ' ' + s.title + '</h2>';
+    if(s.need && s.need.length){
+      h += '<div class="need"><h3>Bereitlegen</h3><ul>' + s.need.map(x => '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>').join('') + '</ul></div>';
+    }
+    h += '<p>' + s.text + '</p>';
+    if(s.pan) h += '<div class="pan">🔥 ' + s.pan + '</div>';
+    if(s.tm){
+      if(s.tmNote) h += '<p class="tmnote">' + s.tmNote + '</p>';
+      s.tm.forEach(c => {
+        h += '<div class="tm"><div><small>Zeit</small><b>' + c.z + '</b></div><div><small>Temp.</small><b>' + c.t + '</b></div><div><small>Richtung</small><b>' + c.d + '</b></div><div><small>Stufe</small><b>' + c.s + '</b></div></div>';
+      });
+    }else if(s.tmNote){
+      h += '<p class="tmnote">' + s.tmNote + '</p>';
+    }
+    if(s.timer){
+      h += '<div class="timer"><div class="tbig" id="tbig">' + fmtT(T.left) + '</div>' +
+           '<div class="tbtns"><button class="btn small primary" id="tbtn" data-act="tstart">Start</button>' +
+           '<button class="btn small" data-act="treset" aria-label="Timer zurücksetzen">↺</button></div></div>';
+    }
+    if(s.check) h += '<div class="check"><span>So erkennst du, dass es passt</span>' + s.check + '</div>';
+    if(s.extra) h += '<div class="extra"><span>' + s.extra.label + '</span>' + s.extra.text + '</div>';
+    h += '</section>';
+  }
+  $('#p-kochen').innerHTML = h;
+  $('#bprev').disabled = (i === 0);
+  const nx = $('#bnext');
+  nx.textContent = s.done ? 'Von vorn' : (i === n-1 ? 'Fertig ✓' : 'Weiter');
+  nx.dataset.act = s.done ? 'restart' : 'next';
+  updTimer();
+}
+
+function renderInfos(){
+  const cur = state.whey ? 'mit' : 'ohne';
+  const row = (k, label) => '<tr' + (cur===k ? ' class="cur"' : '') + '><td>' + label + '</td><td>' + NUTR[k].kcal + '</td><td>' + NUTR[k].p + ' g</td><td>' + NUTR[k].kh + ' g</td><td>' + NUTR[k].f + ' g</td></tr>';
+  let h = '';
+  h += '<section class="card"><h2>Nährwerte pro Portion</h2>' +
+       '<table><thead><tr><th></th><th>kcal</th><th>Eiweiß</th><th>KH</th><th>Fett</th></tr></thead><tbody>' +
+       row('ohne','ohne Whey') + row('mit','mit Whey') + '</tbody></table>' +
+       '<p class="fine"><b>Schätzung</b>, selbst berechnet aus üblichen Durchschnittswerten. 1 Portion = 1 Glas inklusive Beeren, Crunch und Schoko. Ohne Crunch sind es ca. 55 kcal und 2 g Eiweiß weniger.</p></section>';
+
+  h += '<section class="card"><h2>Haltbarkeit</h2><ul class="list">' +
+       '<li><b>Gläser:</b> 3 Tage im Kühlschrank (kälteste Zone), also bis ca. ' + BIS + '</li>' +
+       '<li><b>Topping-Dose:</b> trocken und kühl, ca. 1 Woche</li>' +
+       '<li><b>Einfrieren:</b> nicht, Skyr wird körnig</li>' +
+       '<li><b>Aufwärmen:</b> nicht nötig, kalt essen</li></ul></section>';
+
+  h += '<section class="card"><h2>Das ist neu in v2</h2><ul class="list">' +
+       '<li><b>Mehr Brownie:</b> 8 g statt 5 g Kakao und eine Prise Salz</li>' +
+       '<li><b>Cremiger:</b> 20 ml Milch, damit die Creme auch mit Whey nicht zäh wird</li>' +
+       '<li><b>Crunch:</b> 15 g geröstete Haferflocken, in der Dose getrennt aufbewahrt</li>' +
+       '<li><b>Schokotröpfchen</b> statt gehackter Tafel: schneller und gleichmäßig</li>' +
+       '<li><b>Meal-Prep-tauglich:</b> Creme und Beeren im Glas, Topping separat</li></ul>' +
+       '<p class="fine">Preis dafür: etwa 85 kcal mehr als in v1, vor allem durch den Crunch.</p></section>';
+
+  h += '<section class="card"><h2>Tipps & typische Fehler</h2><ul class="list">' +
+       '<li><b>Skyr natur</b> nehmen, nicht Vanille-Skyr. Sonst wird es zu süß.</li>' +
+       '<li><b>Crunch erst kalt</b>, dann Schoko dazu, sonst schmilzt sie.</li>' +
+       '<li><b>Süß-Regler:</b> Honig bis 15 g pro Portion, wenn du es süßer magst.</li>' +
+       '<li><b>Glasgröße:</b> mindestens 400 ml, sonst passen die Beeren nicht drauf.</li>' +
+       '<li><b>Mixtopf sofort ausspülen:</b> Skyr mit Kakao trocknet fest.</li></ul></section>';
+
+  h += '<p class="fine">Idee aus einem TikTok-Video (Vanille + Brownie, Beeren, Schoko). Mengen, Schritte und Nährwerte sind von mir geschätzt und angepasst.</p>';
+  $('#p-infos').innerHTML = h;
+}
+
+function renderAll(){
+  renderZutaten(); renderKochen(); renderInfos();
+  ['zutaten','kochen','infos'].forEach(k => {
+    $('#p-' + k).hidden = (state.tab !== k);
+    $('#t-' + k).setAttribute('aria-selected', state.tab === k);
+  });
+  $('#stepnav').classList.toggle('on', state.tab === 'kochen');
+  $('#main').classList.toggle('kochen', state.tab === 'kochen');
+}
+
+function setTab(t){
+  state.tab = t;
+  renderAll();
+  wake(t === 'kochen');
+  window.scrollTo({top:0, behavior:'auto'});
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if(!b || b.tagName === 'INPUT') return;
+  const act = b.dataset.act;
+  if(act === 'tab') setTab(b.dataset.v);
+  else if(act === 'f'){ state.f = +b.dataset.v; save(); renderAll(); }
+  else if(act === 'next'){ state.step = Math.min(state.step + 1, steps().length - 1); renderAll(); window.scrollTo({top:0}); }
+  else if(act === 'prev'){ state.step = Math.max(state.step - 1, 0); renderAll(); window.scrollTo({top:0}); }
+  else if(act === 'restart'){ state.step = 0; tReset(); renderAll(); window.scrollTo({top:0}); }
+  else if(act === 'tstart') tToggle();
+  else if(act === 'treset') tReset();
+  else if(act === 'pill') setTab('kochen');
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(!t.dataset || !t.dataset.act) return;
+  if(t.dataset.act === 'whey'){ state.whey = t.checked; save(); renderAll(); }
+  else if(t.dataset.act === 'have'){ state.have[t.dataset.id] = t.checked; save(); renderZutaten(); }
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>
